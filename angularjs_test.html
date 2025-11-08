@@ -6,113 +6,524 @@ youtube http://www.youtube.com/playlist?list=PLF3A4172FB9373CFE
 -->
 <html lang="ja" ng-app>
   <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AngularJS Practice - Interactive Demo</title>
     <!-- URLs are from https://developers.google.com/speed/libraries/devguide?hl=ja -->
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.2.15/angular.min.js"></script>
     <!-- AngularJS does not depend on jquery. This is just for show() and other commands -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
     <script src="myscript.js"></script>
     <style>
-      .even { background: #bbb; }
-      .odd  { background: yellow;  }
+      /* Modern CSS Reset and Base Styles */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-color: #667eea;
+        --primary-dark: #5a67d8;
+        --secondary-color: #764ba2;
+        --accent-color: #f093fb;
+        --success-color: #48bb78;
+        --danger-color: #f56565;
+        --warning-color: #ed8936;
+        --light-bg: #f7fafc;
+        --card-bg: #ffffff;
+        --text-primary: #2d3748;
+        --text-secondary: #718096;
+        --border-color: #e2e8f0;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+        --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+        --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.2);
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      /* Hero Header */
+      .hero-header {
+        text-align: center;
+        color: white;
+        padding: 40px 20px;
+        margin-bottom: 40px;
+        animation: fadeInDown 0.8s ease-out;
+      }
+
+      .hero-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .hero-header p {
+        font-size: 1.2rem;
+        opacity: 0.95;
+      }
+
+      /* Container */
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* Card Sections */
+      .section-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: var(--shadow-lg);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        animation: fadeInUp 0.6s ease-out;
+      }
+
+      .section-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 3px solid var(--primary-color);
+      }
+
+      .section-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin: 0;
+      }
+
+      .show-link {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 8px 20px;
+        text-decoration: none;
+        border-radius: 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .show-link:hover {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-md);
+      }
+
+      /* Form Styling */
+      input[type="text"],
+      input[type="number"],
+      input[type="email"],
+      input[type="url"],
+      select,
+      textarea {
+        width: 100%;
+        max-width: 400px;
+        padding: 10px 15px;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        background: var(--light-bg);
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      textarea {
+        min-height: 100px;
+        resize: vertical;
+        font-family: inherit;
+      }
+
+      /* Checkbox and Radio */
+      input[type="checkbox"],
+      input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        margin-right: 8px;
+        cursor: pointer;
+      }
+
+      /* Buttons */
+      button {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+        margin: 0 5px;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      /* Lists */
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      li {
+        padding: 12px 20px;
+        margin: 8px 0;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .even {
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      }
+
+      .odd {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      }
+
+      li:hover {
+        transform: translateX(5px);
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* User Counter Badge */
+      .user-count {
+        display: inline-block;
+        background: var(--primary-color);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+        margin-bottom: 15px;
+      }
+
+      /* Form Labels */
+      p {
+        margin: 15px 0;
+        font-weight: 500;
+      }
+
+      /* Error Messages */
+      span[ng-show] {
+        color: var(--danger-color);
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-left: 10px;
+        animation: shake 0.3s ease;
+      }
+
+      /* JSON Preview */
+      pre {
+        background: #1a202c;
+        color: #68d391;
+        padding: 20px;
+        border-radius: 8px;
+        overflow-x: auto;
+        box-shadow: var(--shadow-md);
+        font-size: 0.9rem;
+        margin-top: 20px;
+      }
+
+      /* Content Sections */
+      .content-section {
+        margin-top: 20px;
+      }
+
+      /* Calculation Display */
+      .calculation-display p {
+        background: var(--light-bg);
+        padding: 15px;
+        border-left: 4px solid var(--primary-color);
+        margin: 10px 0;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        font-size: 1.1rem;
+      }
+
+      /* Input Groups */
+      .input-group {
+        margin: 15px 0;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+
+      /* Character Counter */
+      .char-counter {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin-left: 10px;
+      }
+
+      /* Divider */
+      hr {
+        display: none; /* Hide old dividers as we use cards now */
+      }
+
+      /* Animations */
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .hero-header h1 {
+          font-size: 2rem;
+        }
+
+        .section-card {
+          padding: 20px;
+        }
+
+        .section-title {
+          font-size: 1.5rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        input[type="url"],
+        select,
+        textarea {
+          max-width: 100%;
+        }
+
+        li {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        button {
+          margin: 5px 0;
+        }
+      }
+
+      /* Utility Classes */
+      .mb-2 { margin-bottom: 10px; }
+      .mb-3 { margin-bottom: 15px; }
+      .mt-2 { margin-top: 10px; }
+      .mt-3 { margin-top: 15px; }
+
+      /* Button Group */
+      .button-group {
+        display: inline-flex;
+        gap: 5px;
+      }
+
+      /* Form Control Group */
+      .form-control {
+        margin-bottom: 20px;
+      }
+
+      /* Select Styling */
+      select {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 35px;
+      }
     </style>
   </head>
   <body>
-    <h2>AngularJS Practice(Angular JSで実装されています)</h2>
-
-    <span style="font-size: 20px">Calculation / Currency expression</span>
-    <a href="#" id="cal_show">show</a>
-    <div id="cal">
-      <input type="text" ng-model="name">
-      <p>  {{name}} x 5 = {{5 * name }} </p>
-      <p>$:{{name}} x 5 = {{5 * name|currency}}</p>
+    <div class="hero-header">
+      <h1>AngularJS Interactive Practice</h1>
+      <p>Angular JSで実装された実践的なデモアプリケーション</p>
     </div>
-    <hr>
 
-    <span style="font-size: 20px">List / Realtime Filtering</span>
-    <a href="#" id="list_show">show</a>
-    <div ng-controller="mainCtrl" id="list">
-      <p>{{ users.length }} users</p>
-      No.:  name:  point
-      <ul>
-        <!-- 「user in users」このように書くと、usersから一つ一つ値を取り出してuserに入れる -->
-        <li ng-repeat ="user in users|orderBy:'score'" ng-class-even="'even'" ng-class-odd="'odd'">{{$index + 1}}: {{ user.name }} : {{ user.score }} </li>
-      </ul>
-      <ul>
-        <li ng-repeat ="user in users|orderBy:'score'|limitTo:5" ng-controller="UserItemCtrl">{{ user.name|uppercase }} {{ user.score|number:1 }} 
-          <button ng-click="increment()">+1</button>
-          <button ng-click="user.score = user.score - 1">-1</button>
-        </li>
-      </ul>
+    <div class="container">
+      <!-- Calculation Section -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2 class="section-title">Calculation / Currency Expression</h2>
+          <a href="#" id="cal_show" class="show-link">Show Demo</a>
+        </div>
+        <div id="cal" class="content-section">
+          <div class="input-group">
+            <label>Enter a number:</label>
+            <input type="text" ng-model="name" placeholder="Type a number...">
+          </div>
+          <div class="calculation-display">
+            <p>{{name}} x 5 = {{5 * name }}</p>
+            <p>$: {{name}} x 5 = {{5 * name|currency}}</p>
+          </div>
+        </div>
+      </div>
 
+      <!-- List and Filtering Section -->
+      <div class="section-card" ng-controller="mainCtrl">
+        <div class="section-header">
+          <h2 class="section-title">List / Realtime Filtering</h2>
+          <a href="#" id="list_show" class="show-link">Show Demo</a>
+        </div>
+        <div id="list" class="content-section">
+          <div class="user-count">{{ users.length }} users</div>
 
-      <!-- もし「query1.name」を「query1」とすると、名前だけではなくscoreでもfilteringする -->
-      realtime name filtering: <input type="text" ng-model="query1.name"> <!-- nameはusers.nameのname-->
-      <ul>
-        <li ng-repeat ="user in users|filter:query1">{{ user.name|uppercase }} {{ user.score|number:1 }} </li>
-      </ul>
-      <hr>
+          <h3 class="mb-2">All Users (Sorted by Score)</h3>
+          <ul>
+            <!-- 「user in users」このように書くと、usersから一つ一つ値を取り出してuserに入れる -->
+            <li ng-repeat="user in users|orderBy:'score'" ng-class-even="'even'" ng-class-odd="'odd'">
+              <span><strong>{{$index + 1}}:</strong> {{ user.name }}</span>
+              <span>Score: {{ user.score }}</span>
+            </li>
+          </ul>
 
-      <span style="font-size: 20px">Form Validation / Realtime Jsonize</span>
-      <form novalidate name = "myForm" ng-submit="addUser()" id="myForm"> <!-- 'novalidate': disable html5's validation (not AngularJS's validation) -->
+          <h3 class="mt-3 mb-2">Top 5 Users (Interactive)</h3>
+          <ul>
+            <li ng-repeat="user in users|orderBy:'score'|limitTo:5" ng-controller="UserItemCtrl">
+              <span>{{ user.name|uppercase }} - {{ user.score|number:1 }}</span>
+              <div class="button-group">
+                <button ng-click="increment()">+1</button>
+                <button ng-click="user.score = user.score - 1">-1</button>
+              </div>
+            </li>
+          </ul>
 
-        <p>Name:
-          <!-- ここでは、コントロール側とメッセージ側で名前の結びつきがある -->
-          <input type="text" name="name" ng-model="user.name" required ng-minlength="5" ng-maxlength="20">
-          <span ng-show="myForm.name.$error.required">Required!</span>
-          <span ng-show="myForm.name.$error.minlength">Too short!</span>
-          <span ng-show="myForm.name.$error.maxlength">Too long!</span>
-        </p>
+          <!-- もし「query1.name」を「query1」とすると、名前だけではなくscoreでもfilteringする -->
+          <div class="mt-3">
+            <h3 class="mb-2">Realtime Name Filtering</h3>
+            <div class="input-group">
+              <label>Filter by name:</label>
+              <input type="text" ng-model="query1.name" placeholder="Type to filter...">
+            </div>
+            <ul>
+              <li ng-repeat="user in users|filter:query1">{{ user.name|uppercase }} {{ user.score|number:1 }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
 
-        <p>Score:
-          <input type="number" name="score" ng-model="user.score">
-        </p>
+      <!-- Form Validation Section -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2 class="section-title">Form Validation / Realtime Jsonize</h2>
+        </div>
+        <form novalidate name="myForm" ng-submit="addUser()" id="myForm" ng-controller="mainCtrl">
+          <!-- 'novalidate': disable html5's validation (not AngularJS's validation) -->
 
-        <p>Age(Adult):
-          <input type="checkbox" ng-model="user.adult" ng-true-value="adult" ng-false-value="child">
-        </p>
+          <div class="form-control">
+            <label>Name:</label>
+            <!-- ここでは、コントロール側とメッセージ側で名前の結びつきがある -->
+            <input type="text" name="name" ng-model="user.name" required ng-minlength="5" ng-maxlength="20" placeholder="Enter your name (5-20 chars)">
+            <span ng-show="myForm.name.$error.required">Required!</span>
+            <span ng-show="myForm.name.$error.minlength">Too short!</span>
+            <span ng-show="myForm.name.$error.maxlength">Too long!</span>
+          </div>
 
-        <p>Phone:
-          <input type="radio" ng-model="user.phone" value="iPhone"> iPhone
-          <input type="radio" ng-model="user.phone" value="Android"> Android
-        </p>
+          <div class="form-control">
+            <label>Score:</label>
+            <input type="number" name="score" ng-model="user.score" placeholder="Enter score">
+          </div>
 
-        <p>Color:
-          <select ng-model="user.color" ng-options="color for color in ['red', 'blue', 'green']" ng-init="user.color='red'"></select>
-        </p>
+          <div class="form-control">
+            <label>
+              <input type="checkbox" ng-model="user.adult" ng-true-value="adult" ng-false-value="child">
+              Age (Adult)
+            </label>
+          </div>
 
-        <p>Memo:
-          <textarea ng-model="user.memo" ng-maxlength="140"></textarea>{{140-user.memo.length}}
-        </p>
+          <div class="form-control">
+            <label>Phone:</label>
+            <div>
+              <label>
+                <input type="radio" ng-model="user.phone" value="iPhone"> iPhone
+              </label>
+              <label style="margin-left: 15px;">
+                <input type="radio" ng-model="user.phone" value="Android"> Android
+              </label>
+            </div>
+          </div>
 
-        <!-- input typeがemailになっていることに注意（次のurlも） -->
-        <p>Email:
-          <input type="email" name="email" ng-model="user.email">
-          <span ng-show="myForm.email.$error.email">Not Valid Email!</span>
-        </p>
+          <div class="form-control">
+            <label>Color:</label>
+            <select ng-model="user.color" ng-options="color for color in ['red', 'blue', 'green']" ng-init="user.color='red'"></select>
+          </div>
 
-        <p>URL:
-          <input type="url" name="url" ng-model="user.url">
-          <span ng-show="myForm.url.$error.url">Not Valid URL!</span>
-        </p>
-        
-        </p>
-        <pre>{{user|json}}</pre>
-      </form>
-      </div> <!-- myForm -->
-    </div> <!-- mainCtrl -->
-    <hr>
-    
-<!--
-    <span style="font-size: 20px">Controller / Model</span>
-    <a href="#" id="cont_show">show</a>
--->
-    <!-- divでコントローラの有効な範囲を指定する -->
-<!--
-    <div ng-controller="todayCtrl" id="cont">
-      <p>today:{{today|date:'yyyy-MM-dd hh:mm:ss'}}</p>
-    </div>
-    <hr>
--->
+          <div class="form-control">
+            <label>Memo: <span class="char-counter">{{140-user.memo.length}} characters remaining</span></label>
+            <textarea ng-model="user.memo" ng-maxlength="140" placeholder="Enter your memo (max 140 chars)"></textarea>
+          </div>
+
+          <!-- input typeがemailになっていることに注意（次のurlも） -->
+          <div class="form-control">
+            <label>Email:</label>
+            <input type="email" name="email" ng-model="user.email" placeholder="example@email.com">
+            <span ng-show="myForm.email.$error.email">Not Valid Email!</span>
+          </div>
+
+          <div class="form-control">
+            <label>URL:</label>
+            <input type="url" name="url" ng-model="user.url" placeholder="https://example.com">
+            <span ng-show="myForm.url.$error.url">Not Valid URL!</span>
+          </div>
+
+          <div class="mt-3">
+            <h3 class="mb-2">Live Preview (JSON)</h3>
+            <pre>{{user|json}}</pre>
+          </div>
+        </form>
+      </div>
+    </div> <!-- container -->
 
     <script>
       $(function() {
@@ -120,9 +531,9 @@ youtube http://www.youtube.com/playlist?list=PLF3A4172FB9373CFE
         $('#cont').hide();
         $('#list').hide();
       });
-      $('#cal_show').click(function() { $('#cal').show(500) });
-      $('#cont_show').click(function() { $('#cont').show(300) });
-      $('#list_show').click(function() { $('#list').fadeIn(500) });
+      $('#cal_show').click(function() { $('#cal').slideDown(500) });
+      $('#cont_show').click(function() { $('#cont').slideDown(300) });
+      $('#list_show').click(function() { $('#list').slideDown(500) });
     </script>
 
   </body>
