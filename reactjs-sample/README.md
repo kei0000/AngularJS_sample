@@ -41,11 +41,40 @@ This application demonstrates several key React concepts:
 
 ## Getting Started
 
-### Prerequisites
+### Option 1: CDN Version (No Installation Required!)
+
+The easiest way to view the application - just open the HTML file in your browser!
+
+**📄 File:** `reactjs_cdn.html`
+
+This version:
+- ✅ No Node.js or npm required
+- ✅ No installation or build process
+- ✅ Just open the file in Chrome/Firefox/Safari
+- ✅ Loads React from CDN (unpkg.com)
+- ✅ Uses Babel standalone for JSX
+
+**To use:**
+1. Simply open `reactjs_cdn.html` in your browser
+2. Or serve it with any web server:
+   ```bash
+   # Python
+   python3 -m http.server 8080
+   
+   # Node.js (if you have it)
+   npx http-server -p 8080
+   ```
+3. Navigate to `http://localhost:8080/reactjs_cdn.html`
+
+### Option 2: Build Version (With npm/Vite)
+
+For a production-ready build with hot module reloading:
+
+**Prerequisites:**
 - Node.js (v14 or higher)
 - npm or yarn
 
-### Installation
+**Installation:**
 
 ```bash
 # Install dependencies
@@ -65,6 +94,7 @@ npm run preview
 
 ```
 reactjs-sample/
+├── reactjs_cdn.html            # 🌟 CDN version (no build required!)
 ├── src/
 │   ├── components/
 │   │   ├── Calculator.jsx      # Calculator component
@@ -76,6 +106,7 @@ reactjs-sample/
 ├── public/
 ├── index.html
 ├── package.json
+├── COMPARISON.md               # Detailed AngularJS vs React comparison
 └── README.md
 ```
 
