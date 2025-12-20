@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReactJS Practice (CDN Version)</title>
+    
+    <!-- React and ReactDOM from CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel Standalone for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #444;
+            margin-top: 10px;
+        }
+
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        .section-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .section-toggle a {
+            color: #0066cc;
+            text-decoration: none;
+            padding: 2px 8px;
+            border: 1px solid #0066cc;
+            border-radius: 3px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .section-toggle a:hover {
+            background-color: #0066cc;
+            color: white;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        input[type="url"],
+        select,
+        textarea {
+            padding: 5px 10px;
+            margin: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="email"]:focus,
+        input[type="url"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #0066cc;
+        }
+
+        textarea {
+            width: 90%;
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 3px 10px;
+            margin: 0 3px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 8px;
+            margin: 3px 0;
+            border-radius: 3px;
+        }
+
+        .even {
+            background-color: #bbb;
+        }
+
+        .odd {
+            background-color: yellow;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        pre {
+            background-color: #f4f4f4;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            padding: 10px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 20px 0;
+        }
+
+        form p {
+            margin: 10px 0;
+        }
+
+        form label {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Calculator Component
+        function Calculator() {
+            const [name, setName] = useState('');
+
+            const formatCurrency = (value) => {
+                const num = parseFloat(value) || 0;
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                }).format(num * 5);
+            };
+
+            return (
+                <div className="section" id="cal">
+                    <h3>Calculation / Currency expression</h3>
+                    <input
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Enter a number"
+                    />
+                    <p>{name} x 5 = {name ? 5 * name : ''}</p>
+                    <p>$: {name} x 5 = {name ? formatCurrency(name) : ''}</p>
+                </div>
+            );
+        }
+
+        // UserList Component
+        function UserList() {
+            const [users, setUsers] = useState([
+                { name: "taguchi", score: 8.44 },
+                { name: "yoshida", score: 11.66 },
+                { name: "tanaka", score: 13.55 },
+                { name: "kaneko", score: 14.33 },
+                { name: "matsui", score: 17.88 },
+            ]);
+
+            const [query, setQuery] = useState('');
+
+            const sortedUsers = [...users].sort((a, b) => a.score - b.score);
+            const topUsers = sortedUsers.slice(0, 5);
+            const filteredUsers = sortedUsers.filter(user =>
+                user.name.toLowerCase().includes(query.toLowerCase())
+            );
+
+            const incrementScore = (index) => {
+                const newUsers = [...users];
+                const userIndex = users.findIndex(u => u === topUsers[index]);
+                newUsers[userIndex].score++;
+                setUsers(newUsers);
+            };
+
+            const decrementScore = (index) => {
+                const newUsers = [...users];
+                const userIndex = users.findIndex(u => u === topUsers[index]);
+                newUsers[userIndex].score--;
+                setUsers(newUsers);
+            };
+
+            return (
+                <div className="section" id="list">
+                    <h3>List / Realtime Filtering</h3>
+                    <p>{users.length} users</p>
+                    
+                    <div>
+                        <strong>No.: name: point</strong>
+                        <ul>
+                            {sortedUsers.map((user, index) => (
+                                <li key={index} className={index % 2 === 0 ? 'even' : 'odd'}>
+                                    {index + 1}: {user.name} : {user.score}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <strong>Top 5 Users (with controls)</strong>
+                        <ul>
+                            {topUsers.map((user, index) => (
+                                <li key={index}>
+                                    {user.name.toUpperCase()} {user.score.toFixed(1)}
+                                    <button onClick={() => incrementScore(index)}>+1</button>
+                                    <button onClick={() => decrementScore(index)}>-1</button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <label>
+                            Realtime name filtering:{' '}
+                            <input
+                                type="text"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="Filter by name"
+                            />
+                        </label>
+                        <ul>
+                            {filteredUsers.map((user, index) => (
+                                <li key={index}>
+                                    {user.name.toUpperCase()} {user.score.toFixed(1)}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+
+        // UserForm Component
+        function UserForm() {
+            const [user, setUser] = useState({
+                name: '',
+                score: '',
+                adult: false,
+                phone: '',
+                color: 'red',
+                memo: '',
+                email: '',
+                url: '',
+            });
+
+            const [errors, setErrors] = useState({});
+
+            const validateName = (name) => {
+                if (!name) return 'Required!';
+                if (name.length < 5) return 'Too short!';
+                if (name.length > 20) return 'Too long!';
+                return '';
+            };
+
+            const validateEmail = (email) => {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (email && !emailRegex.test(email)) return 'Not Valid Email!';
+                return '';
+            };
+
+            const validateUrl = (url) => {
+                try {
+                    if (url) new URL(url);
+                    return '';
+                } catch {
+                    return 'Not Valid URL!';
+                }
+            };
+
+            const handleChange = (field, value) => {
+                setUser({ ...user, [field]: value });
+
+                // Real-time validation
+                const newErrors = { ...errors };
+                if (field === 'name') newErrors.name = validateName(value);
+                if (field === 'email') newErrors.email = validateEmail(value);
+                if (field === 'url') newErrors.url = validateUrl(value);
+                setErrors(newErrors);
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                alert(`name & score: ${user.name}/${user.score}`);
+            };
+
+            return (
+                <div className="section">
+                    <h3>Form Validation / Realtime Jsonize</h3>
+                    <form onSubmit={handleSubmit} id="myForm">
+                        <p>
+                            Name:
+                            <input
+                                type="text"
+                                name="name"
+                                value={user.name}
+                                onChange={(e) => handleChange('name', e.target.value)}
+                            />
+                            {errors.name && <span className="error">{errors.name}</span>}
+                        </p>
+
+                        <p>
+                            Score:
+                            <input
+                                type="number"
+                                name="score"
+                                value={user.score}
+                                onChange={(e) => handleChange('score', e.target.value)}
+                            />
+                        </p>
+
+                        <p>
+                            Age(Adult):
+                            <input
+                                type="checkbox"
+                                checked={user.adult}
+                                onChange={(e) => handleChange('adult', e.target.checked)}
+                            />
+                        </p>
+
+                        <p>
+                            Phone:
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="phone"
+                                    value="iPhone"
+                                    checked={user.phone === 'iPhone'}
+                                    onChange={(e) => handleChange('phone', e.target.value)}
+                                />
+                                iPhone
+                            </label>
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="phone"
+                                    value="Android"
+                                    checked={user.phone === 'Android'}
+                                    onChange={(e) => handleChange('phone', e.target.value)}
+                                />
+                                Android
+                            </label>
+                        </p>
+
+                        <p>
+                            Color:
+                            <select
+                                value={user.color}
+                                onChange={(e) => handleChange('color', e.target.value)}
+                            >
+                                <option value="red">red</option>
+                                <option value="blue">blue</option>
+                                <option value="green">green</option>
+                            </select>
+                        </p>
+
+                        <p>
+                            Memo:
+                            <textarea
+                                value={user.memo}
+                                onChange={(e) => handleChange('memo', e.target.value)}
+                                maxLength="140"
+                            />
+                            {140 - user.memo.length}
+                        </p>
+
+                        <p>
+                            Email:
+                            <input
+                                type="email"
+                                name="email"
+                                value={user.email}
+                                onChange={(e) => handleChange('email', e.target.value)}
+                            />
+                            {errors.email && <span className="error">{errors.email}</span>}
+                        </p>
+
+                        <p>
+                            URL:
+                            <input
+                                type="url"
+                                name="url"
+                                value={user.url}
+                                onChange={(e) => handleChange('url', e.target.value)}
+                            />
+                            {errors.url && <span className="error">{errors.url}</span>}
+                        </p>
+
+                        <pre>{JSON.stringify(user, null, 2)}</pre>
+                    </form>
+                </div>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            const [showCalculator, setShowCalculator] = useState(false);
+            const [showList, setShowList] = useState(false);
+
+            return (
+                <div className="app">
+                    <h2>ReactJS Practice (Implemented with ReactJS - CDN Version)</h2>
+                    <p style={{ fontSize: '12px', color: '#666' }}>
+                        Recreated from kei0000/AngularJS_sample (Loading React from CDN)
+                    </p>
+
+                    <div className="section-toggle">
+                        <span style={{ fontSize: '20px' }}>Calculation / Currency expression</span>
+                        <a href="#" onClick={(e) => { e.preventDefault(); setShowCalculator(!showCalculator); }}>
+                            {showCalculator ? 'hide' : 'show'}
+                        </a>
+                    </div>
+                    {showCalculator && <Calculator />}
+                    <hr />
+
+                    <div className="section-toggle">
+                        <span style={{ fontSize: '20px' }}>List / Realtime Filtering</span>
+                        <a href="#" onClick={(e) => { e.preventDefault(); setShowList(!showList); }}>
+                            {showList ? 'hide' : 'show'}
+                        </a>
+                    </div>
+                    {showList && <UserList />}
+                    <hr />
+
+                    <UserForm />
+                </div>
+            );
+        }
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
