@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ReactJS Practice (CDN Version)</title>
     
-    <!-- React and ReactDOM from CDN -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- React and ReactDOM from CDN (fixed versions, production builds) -->
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
     
-    <!-- Babel Standalone for JSX transformation -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Babel Standalone for JSX transformation (pinned) -->
+    <script src="https://unpkg.com/@babel/standalone@7.22.5/babel.min.js"></script>
     
     <style>
         body {
@@ -49,17 +49,17 @@
             margin: 15px 0;
         }
 
-        .section-toggle a {
+        .section-toggle button {
             color: #0066cc;
-            text-decoration: none;
-            padding: 2px 8px;
+            background: transparent;
             border: 1px solid #0066cc;
+            padding: 2px 8px;
             border-radius: 3px;
             font-size: 14px;
             cursor: pointer;
         }
 
-        .section-toggle a:hover {
+        .section-toggle button:hover {
             background-color: #0066cc;
             color: white;
         }
@@ -93,7 +93,7 @@
             resize: vertical;
         }
 
-        button {
+        button.action {
             padding: 3px 10px;
             margin: 0 3px;
             background-color: #4CAF50;
@@ -104,7 +104,7 @@
             font-size: 12px;
         }
 
-        button:hover {
+        button.action:hover {
             background-color: #45a049;
         }
 
@@ -120,11 +120,11 @@
         }
 
         .even {
-            background-color: #bbb;
+            background-color: #e6e6e6;
         }
 
         .odd {
-            background-color: yellow;
+            background-color: #fff7cc; /* softer yellow */
         }
 
         .error {
@@ -140,6 +140,7 @@
             padding: 10px;
             overflow-x: auto;
             font-size: 12px;
+            font-family: monospace;
         }
 
         hr {
@@ -165,10 +166,11 @@
 
         // Calculator Component
         function Calculator() {
-            const [name, setName] = useState('');
+            const [value, setValue] = useState('');
 
-            const formatCurrency = (value) => {
-                const num = parseFloat(value) || 0;
+            const formatCurrency = (v) => {
+                const num = parseFloat(v);
+                if (isNaN(num)) return '';
                 return new Intl.NumberFormat('en-US', {
                     style: 'currency',
                     currency: 'USD',
@@ -179,13 +181,14 @@
                 <div className="section" id="cal">
                     <h3>Calculation / Currency expression</h3>
                     <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        type="number"
+                        value={value}
+                        onChange={(e) => setValue(e.target.value)}
                         placeholder="Enter a number"
+                        aria-label="number-input"
                     />
-                    <p>{name} x 5 = {name ? 5 * name : ''}</p>
-                    <p>$: {name} x 5 = {name ? formatCurrency(name) : ''}</p>
+                    <p>{value !== '' ? `${parseFloat(value) * 5}` : ''}</p>
+                    <p>$: {value !== '' ? formatCurrency(value) : ''}</p>
                 </div>
             );
         }
@@ -193,11 +196,11 @@
         // UserList Component
         function UserList() {
             const [users, setUsers] = useState([
-                { name: "taguchi", score: 8.44 },
-                { name: "yoshida", score: 11.66 },
-                { name: "tanaka", score: 13.55 },
-                { name: "kaneko", score: 14.33 },
-                { name: "matsui", score: 17.88 },
+                { id: 1, name: "taguchi", score: 8.44 },
+                { id: 2, name: "yoshida", score: 11.66 },
+                { id: 3, name: "tanaka", score: 13.55 },
+                { id: 4, name: "kaneko", score: 14.33 },
+                { id: 5, name: "matsui", score: 17.88 },
             ]);
 
             const [query, setQuery] = useState('');
@@ -208,30 +211,24 @@
                 user.name.toLowerCase().includes(query.toLowerCase())
             );
 
-            const incrementScore = (index) => {
-                const newUsers = [...users];
-                const userIndex = users.findIndex(u => u === topUsers[index]);
-                newUsers[userIndex].score++;
-                setUsers(newUsers);
+            const incrementScore = (id) => {
+                setUsers(prev => prev.map(u => u.id === id ? { ...u, score: u.score + 1 } : u));
             };
 
-            const decrementScore = (index) => {
-                const newUsers = [...users];
-                const userIndex = users.findIndex(u => u === topUsers[index]);
-                newUsers[userIndex].score--;
-                setUsers(newUsers);
+            const decrementScore = (id) => {
+                setUsers(prev => prev.map(u => u.id === id ? { ...u, score: u.score - 1 } : u));
             };
 
             return (
                 <div className="section" id="list">
                     <h3>List / Realtime Filtering</h3>
                     <p>{users.length} users</p>
-                    
+
                     <div>
                         <strong>No.: name: point</strong>
                         <ul>
                             {sortedUsers.map((user, index) => (
-                                <li key={index} className={index % 2 === 0 ? 'even' : 'odd'}>
+                                <li key={user.id} className={index % 2 === 0 ? 'even' : 'odd'}>
                                     {index + 1}: {user.name} : {user.score}
                                 </li>
                             ))}
@@ -241,11 +238,19 @@
                     <div>
                         <strong>Top 5 Users (with controls)</strong>
                         <ul>
-                            {topUsers.map((user, index) => (
-                                <li key={index}>
+                            {topUsers.map((user) => (
+                                <li key={user.id}>
                                     {user.name.toUpperCase()} {user.score.toFixed(1)}
-                                    <button onClick={() => incrementScore(index)}>+1</button>
-                                    <button onClick={() => decrementScore(index)}>-1</button>
+                                    <button
+                                        className="action"
+                                        onClick={() => incrementScore(user.id)}
+                                        aria-label={`increase-${user.name}`}
+                                    >+1</button>
+                                    <button
+                                        className="action"
+                                        onClick={() => decrementScore(user.id)}
+                                        aria-label={`decrease-${user.name}`}
+                                    >-1</button>
                                 </li>
                             ))}
                         </ul>
@@ -259,11 +264,12 @@
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 placeholder="Filter by name"
+                                aria-label="filter-input"
                             />
                         </label>
                         <ul>
                             {filteredUsers.map((user, index) => (
-                                <li key={index}>
+                                <li key={user.id}>
                                     {user.name.toUpperCase()} {user.score.toFixed(1)}
                                 </li>
                             ))}
@@ -311,14 +317,16 @@
             };
 
             const handleChange = (field, value) => {
-                setUser({ ...user, [field]: value });
+                setUser(prev => ({ ...prev, [field]: value }));
 
                 // Real-time validation
-                const newErrors = { ...errors };
-                if (field === 'name') newErrors.name = validateName(value);
-                if (field === 'email') newErrors.email = validateEmail(value);
-                if (field === 'url') newErrors.url = validateUrl(value);
-                setErrors(newErrors);
+                setErrors(prev => {
+                    const next = { ...prev };
+                    if (field === 'name') next.name = validateName(value);
+                    if (field === 'email') next.email = validateEmail(value);
+                    if (field === 'url') next.url = validateUrl(value);
+                    return next;
+                });
             };
 
             const handleSubmit = (e) => {
@@ -337,6 +345,7 @@
                                 name="name"
                                 value={user.name}
                                 onChange={(e) => handleChange('name', e.target.value)}
+                                aria-label="name-input"
                             />
                             {errors.name && <span className="error">{errors.name}</span>}
                         </p>
@@ -348,6 +357,7 @@
                                 name="score"
                                 value={user.score}
                                 onChange={(e) => handleChange('score', e.target.value)}
+                                aria-label="score-input"
                             />
                         </p>
 
@@ -357,6 +367,7 @@
                                 type="checkbox"
                                 checked={user.adult}
                                 onChange={(e) => handleChange('adult', e.target.checked)}
+                                aria-label="adult-checkbox"
                             />
                         </p>
 
@@ -389,6 +400,7 @@
                             <select
                                 value={user.color}
                                 onChange={(e) => handleChange('color', e.target.value)}
+                                aria-label="color-select"
                             >
                                 <option value="red">red</option>
                                 <option value="blue">blue</option>
@@ -402,6 +414,7 @@
                                 value={user.memo}
                                 onChange={(e) => handleChange('memo', e.target.value)}
                                 maxLength="140"
+                                aria-label="memo-textarea"
                             />
                             {140 - user.memo.length}
                         </p>
@@ -413,6 +426,7 @@
                                 name="email"
                                 value={user.email}
                                 onChange={(e) => handleChange('email', e.target.value)}
+                                aria-label="email-input"
                             />
                             {errors.email && <span className="error">{errors.email}</span>}
                         </p>
@@ -424,8 +438,13 @@
                                 name="url"
                                 value={user.url}
                                 onChange={(e) => handleChange('url', e.target.value)}
+                                aria-label="url-input"
                             />
                             {errors.url && <span className="error">{errors.url}</span>}
+                        </p>
+
+                        <p>
+                            <button type="submit" className="action">Submit</button>
                         </p>
 
                         <pre>{JSON.stringify(user, null, 2)}</pre>
@@ -443,23 +462,29 @@
                 <div className="app">
                     <h2>ReactJS Practice (Implemented with ReactJS - CDN Version)</h2>
                     <p style={{ fontSize: '12px', color: '#666' }}>
-                        Recreated from kei0000/AngularJS_sample (Loading React from CDN)
+                        Recreated from kei0000/AngularJS_sample (Loading React from CDN). CDN version is intended for learning and demos. For production, use the npm/Vite build.
                     </p>
 
                     <div className="section-toggle">
                         <span style={{ fontSize: '20px' }}>Calculation / Currency expression</span>
-                        <a href="#" onClick={(e) => { e.preventDefault(); setShowCalculator(!showCalculator); }}>
+                        <button
+                            aria-expanded={showCalculator}
+                            onClick={() => setShowCalculator(!showCalculator)}
+                        >
                             {showCalculator ? 'hide' : 'show'}
-                        </a>
+                        </button>
                     </div>
                     {showCalculator && <Calculator />}
                     <hr />
 
                     <div className="section-toggle">
                         <span style={{ fontSize: '20px' }}>List / Realtime Filtering</span>
-                        <a href="#" onClick={(e) => { e.preventDefault(); setShowList(!showList); }}>
+                        <button
+                            aria-expanded={showList}
+                            onClick={() => setShowList(!showList)}
+                        >
                             {showList ? 'hide' : 'show'}
-                        </a>
+                        </button>
                     </div>
                     {showList && <UserList />}
                     <hr />
@@ -469,9 +494,13 @@
             );
         }
 
-        // Render the app
+        // Render the app with StrictMode for development checks
         const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
+        root.render(
+            <React.StrictMode>
+                <App />
+            </React.StrictMode>
+        );
     </script>
 </body>
 </html>
