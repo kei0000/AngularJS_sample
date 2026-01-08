@@ -35,23 +35,64 @@ This application demonstrates several key React concepts:
 ## Technology Stack
 
 - **React 18** - UI library
-- **Vite** - Build tool and development server
+- **Vite** - Build tool and development server (for npm version)
 - **JavaScript (ES6+)** - Programming language
 - **CSS3** - Styling
 
 ## Getting Started
 
-### Prerequisites
+### 🌟 Option 1: CDN Version (No Installation Required!)
+
+The **easiest way** to view the application - just open the HTML file in your browser!
+
+**📄 File:** `reactjs_cdn.html`
+
+**Features:**
+- ✅ No Node.js or npm required
+- ✅ No installation or build process
+- ✅ Just open the file in Chrome/Firefox/Safari
+- ✅ Loads React 18 from CDN (unpkg.com)
+- ✅ Uses Babel Standalone for JSX transformation
+- ✅ All code in one self-contained file (~16KB)
+
+**To use:**
+
+**Method 1: Direct File Open**
+1. Download `reactjs_cdn.html`
+2. Double-click to open in your default browser
+3. Or drag and drop into Chrome/Firefox/Safari
+
+**Method 2: With Local Server (Recommended)**
+```bash
+# Using Python (most systems have this)
+cd reactjs-sample
+python3 -m http.server 8080
+
+# Or using Node.js http-server (if you have Node.js)
+npx http-server -p 8080
+
+# Or using PHP
+php -S localhost:8080
+```
+Then navigate to: `http://localhost:8080/reactjs_cdn.html`
+
+---
+
+### 🔧 Option 2: Build Version (With npm/Vite)
+
+For a production-ready build with hot module reloading and optimized performance:
+
+**Prerequisites:**
 - Node.js (v14 or higher)
 - npm or yarn
 
-### Installation
+**Installation:**
 
 ```bash
 # Install dependencies
 npm install
 
-# Start development server
+# Start development server with HMR
 npm run dev
 
 # Build for production
@@ -65,6 +106,7 @@ npm run preview
 
 ```
 reactjs-sample/
+├── reactjs_cdn.html            # 🌟 CDN version (no build required!)
 ├── src/
 │   ├── components/
 │   │   ├── Calculator.jsx      # Calculator component
@@ -74,10 +116,23 @@ reactjs-sample/
 │   ├── App.css                 # Application styles
 │   └── main.jsx                # Application entry point
 ├── public/
-├── index.html
-├── package.json
+├── index.html                  # Entry point for Vite build
+├── package.json                # npm dependencies
+├── COMPARISON.md               # Detailed AngularJS vs React comparison
 └── README.md
 ```
+
+## Comparison: CDN vs npm Version
+
+| Aspect | CDN Version | npm/Vite Version |
+|--------|-------------|------------------|
+| **Setup** | None - just open file | `npm install` required |
+| **File Size** | Single 16KB HTML file | Multiple files + node_modules |
+| **Performance** | Good (CDN cached) | Better (optimized bundle) |
+| **Development** | Edit and refresh | Hot Module Replacement |
+| **Production** | Ready as-is | Needs build step |
+| **Best For** | Quick demos, learning | Production apps |
+| **Browser Support** | Modern browsers | Can be configured |
 
 ## Key Differences from AngularJS Version
 
