@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/save_prompt_output.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
